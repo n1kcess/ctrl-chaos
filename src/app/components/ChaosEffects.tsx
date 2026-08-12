@@ -2,17 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import { checkVisit } from "../lib/visitTracker";
+import { getDisplayedStability } from "../lib/stability";
 import { useChaosStore } from "../store/chaos";
+import { useDisplayStore } from "../store/display";
 import { effects } from "../effects";
 import { useDialogueStore } from "../store/dialogue";
-import { getDisplayedStability } from "../lib/stability";
-import { useDisplayStore } from "../store/display";
+import CapsuleEvent from "./CapsuleEvent";
 
 export default function ChaosEffects() {
-  const { clicks, stability } = useChaosStore();
   const {
-    setFakeStability,
-  } = useDisplayStore();
+    clicks,
+    stability,
+    resetVersion,
+  } = useChaosStore();
+
+  const { setFakeStability } = useDisplayStore();
 
   const unlocked = useRef(new Set<string>());
 
@@ -38,14 +42,17 @@ export default function ChaosEffects() {
 
   useEffect(() => {
     const result = checkVisit();
-    
+
     if (result.greeting) {
       useDialogueStore.getState().setMessage(result.greeting);
     }
   }, []);
 
   useEffect(() => {
-    const displayed = getDisplayedStability(stability, clicks);
+    const displayed = getDisplayedStability(
+      stability,
+      clicks
+    );
 
     if (displayed !== stability) {
       setFakeStability(displayed);
@@ -53,9 +60,14 @@ export default function ChaosEffects() {
       const timer = setTimeout(() => {
         setFakeStability(null);
       }, 3000);
+
       return () => clearTimeout(timer);
     }
-  }, [stability, clicks, setFakeStability]);
+  }, [
+    stability,
+    clicks,
+    setFakeStability,
+  ]);
 
   useEffect(() => {
     let animationFrame: number;
@@ -75,5 +87,11 @@ export default function ChaosEffects() {
     return () => cancelAnimationFrame(animationFrame);
   }, []);
 
-  return null;
+  return (
+    <>
+      {clicks === 67 && (
+        <CapsuleEvent key={resetVersion} />
+      )}
+    </>
+  );
 }
