@@ -45,7 +45,11 @@ export default function StatusPanel() {
 
       {process.env.NODE_ENV === "development" && (
         <button
-          onClick={reset}
+          onClick={() => {
+            reset();
+            useDialogueStore.getState().reset();
+            useDisplayStore.getState().reset();
+          }}
           className="mt-8 text-sm text-gray-400 transition hover:text-black"
         >
           Reset Progress

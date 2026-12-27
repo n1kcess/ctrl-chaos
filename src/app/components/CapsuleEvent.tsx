@@ -1,21 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import CapsuleScene from "./CapsuleScene";
+import { useChaosStore } from "../store/chaos";
 
 export default function CapsuleEvent() {
-  const [open, setOpen] = useState(true);
-
-  if (!open) {
-    return null;
-  }
-
-  return (
-    <CapsuleScene
-      onChoose={(choice) => {
-        console.log("Capsule choice:", choice);
-        setOpen(false);
-      }}
-    />
-  );
+  const chooseCapsule = useChaosStore((state) => state.chooseCapsule);
+  return <CapsuleScene onChoose={chooseCapsule} />;
 }

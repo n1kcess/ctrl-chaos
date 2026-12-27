@@ -21,7 +21,6 @@ export const buttonAI: ChaosEffect = {
   id: "button-ai",
 
   unlockAt: CONFIG.EFFECTS.BUTTON_AI_AT,
-  disableAt: 150,
 
   onUnlock() {
     positionX = 0;

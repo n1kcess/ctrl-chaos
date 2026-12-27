@@ -14,6 +14,7 @@ export default function ChaosEffects() {
     clicks,
     stability,
     resetVersion,
+    capsuleChoice,
   } = useChaosStore();
 
   const { setFakeStability } = useDisplayStore();
@@ -24,7 +25,7 @@ export default function ChaosEffects() {
     effects.forEach((effect) => {
       const shouldBeActive =
         clicks >= effect.unlockAt &&
-        (!effect.disableAt || clicks <= effect.disableAt);
+        (effect.disableAt === undefined || clicks <= effect.disableAt);
 
       const isActive = unlocked.current.has(effect.id);
 
@@ -61,7 +62,10 @@ export default function ChaosEffects() {
         setFakeStability(null);
       }, 3000);
 
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        setFakeStability(null);
+      };
     }
   }, [
     stability,
@@ -84,12 +88,19 @@ export default function ChaosEffects() {
 
     animationFrame = requestAnimationFrame(loop);
 
-    return () => cancelAnimationFrame(animationFrame);
+    const activeEffects = unlocked.current;
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      effects.forEach((effect) => {
+        if (activeEffects.has(effect.id)) effect.onDisable?.();
+      });
+      activeEffects.clear();
+    };
   }, []);
 
   return (
     <>
-      {clicks === 67 && (
+      {clicks === 67 && !capsuleChoice && (
         <CapsuleEvent key={resetVersion} />
       )}
     </>

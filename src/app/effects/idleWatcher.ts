@@ -2,22 +2,18 @@ import { ChaosEffect } from ".";
 import { character } from "../lib/character";
 
 let timer: ReturnType<typeof setTimeout> | null = null;
-let idleLevel = 0;
 
 function resetIdleTimer() {
   if (timer) {
     clearTimeout(timer);
   }
 
-  idleLevel = 0;
 
   timer = setTimeout(() => {
     character.say("idle");
-    idleLevel = 1;
 
     timer = setTimeout(() => {
       character.say("idle");
-      idleLevel = 2;
     }, 20000);
 
   }, 10000);
