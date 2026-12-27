@@ -8,6 +8,8 @@ import { useDisplayStore } from "../store/display";
 import { effects } from "../effects";
 import { useDialogueStore } from "../store/dialogue";
 import CapsuleEvent from "./CapsuleEvent";
+import { story } from "../lib/story";
+import { notify } from "../lib/notify";
 
 export default function ChaosEffects() {
   const {
@@ -15,6 +17,8 @@ export default function ChaosEffects() {
     stability,
     resetVersion,
     capsuleChoice,
+    seenStoryEvents,
+    markStoryEvent,
   } = useChaosStore();
 
   const { setFakeStability } = useDisplayStore();
@@ -23,8 +27,11 @@ export default function ChaosEffects() {
 
   useEffect(() => {
     effects.forEach((effect) => {
+      const unlockAt = effect.id === "button-ai" && capsuleChoice
+        ? capsuleChoice === "red" ? 180 : 300
+        : effect.unlockAt;
       const shouldBeActive =
-        clicks >= effect.unlockAt &&
+        clicks >= unlockAt &&
         (effect.disableAt === undefined || clicks <= effect.disableAt);
 
       const isActive = unlocked.current.has(effect.id);
@@ -39,12 +46,25 @@ export default function ChaosEffects() {
         effect.onDisable?.();
       }
     });
-  }, [clicks]);
+  }, [clicks, capsuleChoice]);
+
+  useEffect(() => {
+    if (!capsuleChoice) return;
+    const event = story[capsuleChoice].events.find((item) => item.at === clicks);
+    if (!event || seenStoryEvents.includes(event.at)) return;
+    markStoryEvent(event.at);
+    useDialogueStore.getState().setMessage(event.message);
+    notify(event.message, 4000);
+  }, [capsuleChoice, clicks, markStoryEvent, seenStoryEvents]);
 
   useEffect(() => {
     const result = checkVisit();
 
-    if (result.greeting) {
+    const { capsuleChoice: choice, seenStoryEvents: seen } = useChaosStore.getState();
+    if (choice) {
+      const latest = [...story[choice].events].reverse().find((event) => seen.includes(event.at));
+      useDialogueStore.getState().setMessage(latest?.message ?? story[choice].introduction);
+    } else if (result.greeting) {
       useDialogueStore.getState().setMessage(result.greeting);
     }
   }, []);

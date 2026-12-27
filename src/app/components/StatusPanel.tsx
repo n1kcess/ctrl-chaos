@@ -4,10 +4,11 @@ import { useChaosStore } from "../store/chaos";
 import { useDialogueStore } from "../store/dialogue";
 import { phases } from "../lib/phases";
 import { useDisplayStore } from "../store/display";
+import { story } from "../lib/story";
 
 
 export default function StatusPanel() {
-  const { stability, clicks, reset } = useChaosStore();
+  const { stability, clicks, reset, capsuleChoice } = useChaosStore();
   const { current } = useDialogueStore();
   const { fakeStability } = useDisplayStore();
   
@@ -39,6 +40,10 @@ export default function StatusPanel() {
         {phase.name}
       </p>
 
+      {capsuleChoice && (
+        <p className="mt-3 text-xs uppercase tracking-[0.3em] opacity-70">{story[capsuleChoice].name}</p>
+      )}
+
       <p className="mt-4 text-lg italic">
         {current}
       </p>
@@ -50,7 +55,7 @@ export default function StatusPanel() {
             useDialogueStore.getState().reset();
             useDisplayStore.getState().reset();
           }}
-          className="mt-8 text-sm text-gray-400 transition hover:text-black"
+          className="mt-8 text-sm opacity-60 transition hover:opacity-100"
         >
           Reset Progress
         </button>
